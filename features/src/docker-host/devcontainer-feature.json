@@ -1,0 +1,12 @@
+{
+    "id": "docker-host",
+    "version": "1.0.0",
+    "name": "Docker CLI (docker-outside-of-docker)",
+    "description": "Docker CLI, buildx и compose из репозитория Docker; на старте пользователь добавляется в группу с GID проброшенного сокета. Сокет пробрасывает проект: mounts `source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind`. Доступ к сокету хоста равен root на хосте — включать только по решению оператора.",
+    "options": {
+        "buildx":  { "type": "boolean", "default": true, "description": "docker-buildx-plugin" },
+        "compose": { "type": "boolean", "default": true, "description": "docker-compose-plugin (docker compose)" }
+    },
+    "postStartCommand": "/usr/local/bin/aidev-device-groups || true",
+    "customizations": { "vscode": { "extensions": ["ms-azuretools.vscode-containers"] } }
+}

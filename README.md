@@ -115,6 +115,8 @@ zoxide в обоих вариантах ставятся из релизов, а
 | `usb-debug` | openocd, gdb-multiarch, stlink, dfu-util, picocom/tio/minicom | `probeRs`, `pyocd`, `esptool` |
 | `tina-sdk` | Хост для Allwinner Tina Linux SDK: `python` = Python 2, busybox, i386-библиотеки, autotools и т.п.; adb, xfel. **Только `:jammy`** | `adb`, `xfel`, `xfelVersion` |
 | `ingenic-sdk` | Хост для Ingenic Linux SDK (X2600/X2670): `python` = Python 3, flex/bison, libssl-dev, mkimage, cpio/bc; adb; udev-правило для USB-boot. **Только `:jammy`**, несовместима с `tina-sdk` | `adb` |
+| `ansible` | ansible-core, molecule + molecule-plugins, ansible-lint, yamllint, antsibull-changelog в одном окружении с закреплёнными версиями (заменяет инструменты Ansible базы) | `ansibleCore`, `molecule`, `moleculePlugins`, `moleculeDrivers`, `ansibleLint`, `yamllint`, `antsibullChangelog`, `extraPackages`, `python` |
+| `docker-host` | Docker CLI + buildx + compose (docker-outside-of-docker); группа сокета на старте. Сокет `/var/run/docker.sock` пробрасывает проект — это root на хосте | `buildx`, `compose` |
 
 Features рассчитаны на этот базовый образ (Ubuntu, пользователь `dev`).
 

@@ -1,0 +1,21 @@
+{
+    "id": "ansible",
+    "version": "1.0.0",
+    "name": "Ansible toolchain + Molecule (pinned)",
+    "description": "Одно окружение uv (/opt/uv-tools) вместо отдельных ansible-core/ansible-lint/yamllint базы: ansible-core, molecule + molecule-plugins, ansible-lint, yamllint, опционально antsibull-changelog — с закреплёнными версиями, как в CI проекта. Docker-драйверу Molecule нужен доступ к Docker: feature docker-host + сокет хоста.",
+    "options": {
+        "ansibleCore":        { "type": "string", "default": "latest", "description": "Версия ansible-core (latest или 2.x.y)" },
+        "molecule":           { "type": "string", "default": "latest", "description": "Версия molecule (latest, none или X.Y.Z)" },
+        "moleculePlugins":    { "type": "string", "default": "latest", "description": "Версия molecule-plugins (latest, none или X.Y.Z)" },
+        "moleculeDrivers":    { "type": "string", "default": "docker", "description": "Extras molecule-plugins через запятую: docker, podman, vagrant..." },
+        "ansibleLint":        { "type": "string", "default": "latest", "description": "Версия ansible-lint (latest, none или X.Y.Z)" },
+        "yamllint":           { "type": "string", "default": "latest", "description": "Версия yamllint (latest, none или X.Y.Z)" },
+        "antsibullChangelog": { "type": "string", "default": "none",   "description": "Версия antsibull-changelog (latest, none или X.Y.Z)" },
+        "extraPackages":      { "type": "string", "default": "",       "description": "Ещё pip-пакеты в то же окружение через пробел (например \"jmespath netaddr\")" },
+        "python":             { "type": "string", "default": "",       "description": "Версия Python окружения (например 3.13, как в CI); пусто — системный python3" }
+    },
+    "containerEnv": {
+        "PATH": "/opt/uv-tools/ansible-core/bin:${PATH}"
+    },
+    "customizations": { "vscode": { "extensions": ["redhat.ansible"] } }
+}

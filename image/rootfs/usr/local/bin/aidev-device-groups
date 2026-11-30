@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Делает проброшенные с хоста устройства доступными пользователю контейнера.
 #
-# GID групп хоста (render, video, plugdev, dialout...) обычно не совпадают с GID
-# внутри контейнера. Скрипт смотрит GID каждого устройства, при необходимости
+# GID групп хоста (render, video, plugdev, dialout, docker...) обычно не совпадают с GID
+# внутри контейнера. Кроме устройств — проброшенный сокет Docker хоста (feature docker-host). Скрипт смотрит GID каждого устройства, при необходимости
 # создаёт группу с таким GID и добавляет в неё пользователя. Новые сессии
 # (терминалы VS Code, `docker exec`) получат эти группы автоматически.
 #
@@ -13,8 +13,8 @@ user="${1:-${_REMOTE_USER:-$(id -un)}}"
 
 shopt -s nullglob
 declare -A seen=()
-for dev in /dev/dri/* /dev/bus/usb/*/* /dev/ttyACM* /dev/ttyUSB* /dev/hidraw* /dev/accel/*; do
-    [ -c "$dev" ] || continue
+for dev in /dev/dri/* /dev/bus/usb/*/* /dev/ttyACM* /dev/ttyUSB* /dev/hidraw* /dev/accel/* /var/run/docker.sock; do
+    [ -c "$dev" ] || [ -S "$dev" ] || continue
     gid="$(stat -c %g "$dev")"
     [ "$gid" -eq 0 ] && continue
     [ -n "${seen[$gid]:-}" ] && continue

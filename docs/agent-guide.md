@@ -87,6 +87,7 @@ Git: GitHub **только по HTTPS** (`git@github.com:` переписыва�
 | `pyproject.toml` + `uv.lock` | Python/uv | `uv sync` |
 | `requirements*.txt` без uv | Python/pip | `uv venv && uv pip install -r requirements.txt` |
 | `ansible.cfg`, `playbooks/`, `roles/`, `requirements.yml` | Ansible | `ansible-galaxy install -r requirements.yml`; python-зависимости модулей (pyvmomi, kubernetes, netaddr…) ставить в venv проекта, см. 3.4 |
+| `molecule/` в ролях, `molecule` в CI; версии ansible-core/ansible-lint закреплены в CI | Ansible + Molecule | feature `ansible` с версиями из CI; docker-драйвер Molecule — ещё `docker-host` и сокет (§4a, только по решению оператора) |
 | `*.tf`, `.terraform.lock.hcl` | Terraform | feature `terraform`; `.terraform-version` → опция `version` |
 | `tofu` в скриптах/CI | OpenTofu | feature `terraform` с `"opentofu": true` |
 | `govc` в скриптах, `GOVC_*` | vSphere | feature `govc` |
@@ -114,6 +115,8 @@ Git: GitHub **только по HTTPS** (`git@github.com:` переписыва�
 | `usb-debug` | `probeRs` (`false`), `pyocd` (`false`), `esptool` (`false`) |
 | `tina-sdk` | `adb` (`true`), `xfel` (`true`), `xfelVersion` (`latest`). **Только образ `:jammy`** |
 | `ingenic-sdk` | `adb` (по умолчанию `true`). **Только образ `:jammy`**; с `tina-sdk` не сочетается (разный `python`) |
+| `ansible` | `ansibleCore`, `molecule`, `moleculePlugins`, `ansibleLint`, `yamllint` (все `latest`; `none` — не ставить, кроме ansibleCore), `moleculeDrivers` (`docker`), `antsibullChangelog` (`none`), `extraPackages` (`""`), `python` (`""` — системный). Одно окружение вместо ansible-core/ansible-lint/yamllint базы |
+| `docker-host` | `buildx` (`true`), `compose` (`true`). Только CLI: сокет хоста пробрасывает проект (§4a) |
 
 Версии закрепляйте только если проект этого требует (lock-файл, CI, `.terraform-version`).
 
@@ -249,6 +252,17 @@ Serial-порт, появившийся после старта: `sudo aidev-ser
 сообщите оператору и предложите compose-сервис для разработки. Включать доступ к Docker можно только по
 его явному решению.
 
+Когда оператор решил дать доступ (testcontainers, Molecule с docker-драйвером, сборка образов):
+```jsonc
+"features": { "ghcr.io/tualua/aidevcontainer/docker-host:1": {} },
+"mounts": ["source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"],
+// хост с SELinux enforcing (Fedora): иначе метка контейнера не пускает к сокету
+"runArgs": ["--security-opt", "label=disable"]
+```
+Группу с GID сокета создаёт `aidev-device-groups` на старте, `sudo` для `docker` не нужен.
+Контейнеры запускаются демоном хоста: bind-mount путей из `/workspaces/...` в них не работает
+(путь ищется на хосте), порты публикуются на хосте.
+
 ## 4b. Вендорские SDK (Allwinner Tina Linux и подобные)
 
 SDK производителя платы: огромное дерево (Tina: ~14 GB, ~150 тыс. файлов) со своей системой сборки,
@@ -381,6 +395,8 @@ libpng12) устарел, не используйте его. Что потре�
 - Features указывайте с мажорной версией `:1`, без `:latest`.
 - Не используйте `--privileged` и `--network=host`, если оператор явно не попросил.
 - Не добавляйте `forwardPorts` «на всякий случай», только реальные порты проекта.
+- Не открывайте в контейнере **git worktree** (`git worktree add`): его `.git` — файл с путём хоста,
+  внутри контейнера git не работает (`fatal: not a git repository`). Нужна отдельная копия — `git clone --local`.
 
 ## 6. Работа агента внутри окружения: экономия времени и контекста
 
@@ -425,6 +441,8 @@ devcontainer exec --workspace-folder . zsh -lc 'make test'
 | `kubernetes` | `kubectl version --client`, `kubectl config get-contexts` (если kubeconfig есть) |
 | `govc` | `govc about` (если заданы `GOVC_*`) |
 | `terraform` | `terraform -chdir=<dir> init -backend=false && terraform validate` |
+| `ansible` | `molecule --version` (версии совпадают с CI), `molecule drivers` |
+| `docker-host` | `docker info` (виден демон хоста, без sudo) |
 
 В выводе `postCreateCommand` строки `aidev-claude-plugins: WARN` не фатальны (нет сети);
 упомяните их в отчёте.

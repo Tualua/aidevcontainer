@@ -64,7 +64,7 @@ docker run --rm -t aidev:dev zsh -ic 'claude --version && go version && uv --ver
 
 # features (нужен make features-sync или ручное копирование common.sh/aidev-device-groups)
 make features-sync && (cd features && npx -y @devcontainers/cli features test --skip-scenarios --project-folder . -i aidev:dev \
-  -f terraform -f govc -f kubernetes -f intel-gpu -f usb-debug -f docker-host -f ansible)
+  -f terraform -f govc -f kubernetes -f intel-gpu -f usb-debug -f docker-host -f ansible -f go-task)
 # вариант jammy и его features
 docker build --build-arg UBUNTU_VERSION=22.04 -f image/Dockerfile -t aidev:jammy-dev .
 # по одной: tina-sdk и ingenic-sdk несовместимы (разный `python`), а CLI ставит все -f в один образ

@@ -1,9 +1,10 @@
 {
     "id": "usb-debug",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "name": "USB / embedded debug tools",
-    "description": "openocd, gdb-multiarch, stlink, dfu-util, serial-терминалы; опционально probe-rs, pyocd, esptool. Устройства пробрасываются в devcontainer.json проекта (runArgs).",
+    "description": "openocd, gdb-multiarch, stlink, dfu-util, serial-терминалы, adb; опционально probe-rs, pyocd, esptool. Устройства пробрасываются в devcontainer.json проекта (runArgs).",
     "options": {
+        "adb":     { "type": "boolean", "default": true,  "description": "adb (Android Debug Bridge: платы с adbd в прошивке)" },
         "probeRs": { "type": "boolean", "default": false, "description": "probe-rs (probe-rs, cargo-flash, cargo-embed)" },
         "pyocd":   { "type": "boolean", "default": false, "description": "pyOCD (uv tool)" },
         "esptool": { "type": "boolean", "default": false, "description": "esptool (uv tool)" }

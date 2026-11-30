@@ -45,4 +45,4 @@ features-publish: features-sync
 
 lint:
 	shellcheck -x features/lib/common.sh features/src/*/install.sh features/src/usb-debug/aidev-serial-sync \
-	  image/rootfs/usr/local/bin/aidev-device-groups image/rootfs/usr/local/bin/aidev-sdk-fetch
+	  image/rootfs/usr/local/bin/aidev-device-groups image/rootfs/usr/local/bin/aidev-sdk-fetch image/rootfs/usr/local/bin/aidev-git-hosts

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Git (и go через GOAUTH=git) по HTTPS для приватных хостов: credential helper glab или gh.
+#
+# Хосты берутся из:
+#   GOPRIVATE       — шаблоны путей модулей через запятую (git.example.com/group/*, *.corp.example.com);
+#                     хост — первый сегмент. Go сам исключает их из proxy и sumdb.
+#   AIDEV_GIT_HOSTS — ещё хосты через пробел или запятую: host[=glab|gh] (по умолчанию glab;
+#                     gh — для GitHub Enterprise). Перекрывает выбор для хоста из GOPRIVATE.
+# github.com и gitlab.com уже настроены в /etc/gitconfig образа.
+#
+# Пишет в /etc/gitconfig (через sudo): ~/.gitconfig VS Code перезаписывает копией с хоста.
+# Вызывается из postStartCommand (метаданные образа); идемпотентен, ошибки не фатальны.
+# Токен для хоста: glab auth login --hostname <host>  (или gh auth login --hostname <host>).
+set -uo pipefail
+
+declare -A helper=()
+add() { # add HOST HELPER
+    local h="${1%%/*}"
+    h="${h#https://}"
+    [[ -n "$h" ]] || return 0
+    case "$h" in github.com|gist.github.com|gitlab.com) return 0 ;; esac
+    [[ "$h" =~ ^[A-Za-z0-9*.:-]+$ ]] || { echo "aidev-git-hosts: WARN пропущен хост '$h'"; return 0; }
+    helper[$h]="$2"
+}
+
+IFS=',' read -ra pats <<<"${GOPRIVATE:-}"
+for p in "${pats[@]}"; do p="${p// /}"; add "$p" glab; done
+for e in ${AIDEV_GIT_HOSTS//,/ }; do
+    h="${e%%=*}" t=glab
+    [[ "$e" == *=* ]] && t="${e#*=}"
+    case "$t" in glab|gh) add "$h" "$t" ;; *) echo "aidev-git-hosts: WARN '$e': helper должен быть glab или gh" ;; esac
+done
+
+[[ ${#helper[@]} -gt 0 ]] || exit 0
+SUDO=; [[ "$(id -u)" -eq 0 ]] || SUDO="sudo -n"
+
+for h in "${!helper[@]}"; do
+    t="${helper[$h]}" key="credential.https://$h.helper"
+    $SUDO git config --system --unset-all "$key" 2>/dev/null || true
+    # Пустой helper сбрасывает унаследованные (store/cache), затем — только наш
+    if ! { $SUDO git config --system --add "$key" '' \
+           && $SUDO git config --system --add "$key" "!$t auth git-credential"; }; then
+        echo "aidev-git-hosts: WARN не удалось настроить $h"; continue
+    fi
+    if [[ "$h" == *'*'* ]]; then
+        echo "aidev-git-hosts: $h → $t (шаблон: войдите в $t для каждого конкретного хоста)"
+    elif "$t" auth status --hostname "$h" >/dev/null 2>&1; then
+        echo "aidev-git-hosts: $h → $t"
+    else
+        echo "aidev-git-hosts: $h → $t; нет входа: $t auth login --hostname $h"
+    fi
+done
+exit 0

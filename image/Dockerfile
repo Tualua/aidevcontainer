@@ -232,10 +232,12 @@ COPY docs/agent-guide.md /usr/share/doc/aidev/agent-guide.md
 # OpenCode обновляется пересборкой образа (бинарник root-owned), самообновление выключено.
 # Единственный общий для всех проектов том — кэши пакетов (aidev-pkgcache): Go-модули, uv, npm.
 # Всё остальное (агенты, токены, ~/.cache с go-build/gopls) — проектные тома.
+# GOAUTH: логин к приватным модулям (GOPRIVATE) Go берёт из git credential helpers (gh/glab, aidev-git-hosts).
 ENV OPENCODE_DISABLE_AUTOUPDATE=1 \
     GOMODCACHE=/home/${USERNAME}/.pkgcache/gomod \
     UV_CACHE_DIR=/home/${USERNAME}/.pkgcache/uv \
-    NPM_CONFIG_CACHE=/home/${USERNAME}/.pkgcache/npm
+    NPM_CONFIG_CACHE=/home/${USERNAME}/.pkgcache/npm \
+    GOAUTH="netrc;git /home/${USERNAME}"
 
 # Плагины Claude Code, которые ставит aidev-claude-plugins (postCreate); проект может переопределить
 ENV AIDEV_CLAUDE_MARKETPLACES="open-gsd/gsd-core anthropics/claude-plugins-official" \
@@ -279,7 +281,12 @@ LABEL org.opencontainers.image.title="aidev" \
         "updateRemoteUserUID": true, \
         "init": true, \
         "postCreateCommand": "/usr/local/bin/aidev-claude-plugins", \
-        "containerEnv": {"CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX": "${localWorkspaceFolderBasename}"}, \
+        "postStartCommand": "/usr/local/bin/aidev-git-hosts", \
+        "containerEnv": { \
+          "CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX": "${localWorkspaceFolderBasename}", \
+          "GOPRIVATE": "${localEnv:GOPRIVATE}", \
+          "AIDEV_GIT_HOSTS": "${localEnv:AIDEV_GIT_HOSTS}" \
+        }, \
         "mounts": [ \
           {"source": "aidev-claude-${devcontainerId}",          "target": "/home/dev/.claude",               "type": "volume"}, \
           {"source": "aidev-qwen-${devcontainerId}",            "target": "/home/dev/.qwen",                 "type": "volume"}, \

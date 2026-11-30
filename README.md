@@ -90,8 +90,15 @@ zoxide в обоих вариантах ставятся из релизов, а
 - **GitHub только по HTTPS.** `git@github.com:` автоматически переписывается в `https://github.com/`,
   push авторизуется токеном из `gh auth login` (git credential helper). Для gitlab.com то же
   через `glab auth login`; SSH к gitlab.com тоже работает (ключ сервера есть в `ssh_known_hosts`).
-  Для self-hosted GitLab выполните `glab auth login --hostname <host>` и
-  `git config --global credential.https://<host>.helper '!glab auth git-credential'`;
+  Self-hosted GitLab: `glab auth login --hostname <host>`, а хост укажите в `AIDEV_GIT_HOSTS`
+  (или он попадёт туда из `GOPRIVATE`) — credential helper настроит `aidev-git-hosts` на старте;
+- **Приватные Go-модули.** `GOPRIVATE` (шаблоны через запятую, например `git.example.com/team/*`)
+  задайте в `containerEnv` проекта или в окружении хоста (`~/.bashrc` машины с Docker): образ
+  передаёт `GOPRIVATE` и `AIDEV_GIT_HOSTS` из `${localEnv:...}`. На старте `aidev-git-hosts` подключает
+  к этим хостам credential helper `glab` (`AIDEV_GIT_HOSTS="ghe.example.com=gh"` — `gh` для GitHub
+  Enterprise), а `GOAUTH="netrc;git ~"` заставляет `go` брать логин оттуда же — и для git, и для
+  go-get-запросов (подгруппы GitLab без `.git` в пути). Нужен однократный `glab auth login --hostname <host>`
+  в проекте. Скачанные модули попадают в общий кэш `aidev-pkgcache`;
 - **Разрешения и хуки Claude Code по умолчанию** лежат в `/etc/claude-code/managed-settings.d/50-aidev.json`:
   - проверочные команды (тесты, сборка, линтеры, чтение git) разрешены без подтверждения. Ничего, что ходит
     в реальную инфраструктуру (`terraform plan`, `ansible-playbook`, `kubectl`) или меняет историю git;
@@ -112,10 +119,11 @@ zoxide в обоих вариантах ставятся из релизов, а
 | `govc` | govc (vmware/govmomi) | `version` |
 | `kubernetes` | kubectl, helm, k9s, kubectx/kubens, stern; проектный том `aidev-kube-<id>` → `~/.kube` | `kubectl`, `helm`, `k9s`, `kubectx`, `stern` |
 | `intel-gpu` | OpenCL, Level Zero, VA-API (iHD), clinfo, intel_gpu_top | `compute`, `media`, `devel`, `tools` |
-| `usb-debug` | openocd, gdb-multiarch, stlink, dfu-util, picocom/tio/minicom | `probeRs`, `pyocd`, `esptool` |
+| `usb-debug` | openocd, gdb-multiarch, stlink, dfu-util, picocom/tio/minicom, adb | `adb`, `probeRs`, `pyocd`, `esptool` |
 | `tina-sdk` | Хост для Allwinner Tina Linux SDK: `python` = Python 2, busybox, i386-библиотеки, autotools и т.п.; adb, xfel. **Только `:jammy`** | `adb`, `xfel`, `xfelVersion` |
 | `ingenic-sdk` | Хост для Ingenic Linux SDK (X2600/X2670): `python` = Python 3, flex/bison, libssl-dev, mkimage, cpio/bc; adb; udev-правило для USB-boot. **Только `:jammy`**, несовместима с `tina-sdk` | `adb` |
 | `ansible` | ansible-core, molecule + molecule-plugins, ansible-lint, yamllint, antsibull-changelog в одном окружении с закреплёнными версиями (заменяет инструменты Ansible базы) | `ansibleCore`, `molecule`, `moleculePlugins`, `moleculeDrivers`, `ansibleLint`, `yamllint`, `antsibullChangelog`, `extraPackages`, `python` |
+| `go-task` | [Task](https://taskfile.dev) (`task`, Taskfile.yml) + completion bash/zsh | `version` |
 | `docker-host` | Docker CLI + buildx + compose (docker-outside-of-docker); группа сокета на старте. Сокет `/var/run/docker.sock` пробрасывает проект — это root на хосте | `buildx`, `compose` |
 
 Features рассчитаны на этот базовый образ (Ubuntu, пользователь `dev`).

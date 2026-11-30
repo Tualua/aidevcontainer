@@ -45,7 +45,8 @@ Ubuntu 26.04 (вариант `:jammy` — Ubuntu 22.04 с тем же набор
 Уже настроено в метаданных образа (label `devcontainer.metadata`), в проекте **не повторять**:
 `remoteUser`, `containerUser`, `init`, `updateRemoteUserUID`, тома (ниже), терминал zsh,
 расширения VS Code для Go/Python/Ruff/Ansible/ShellCheck/YAML/GitHub/GitLab/Claude Code,
-отключённая автоактивация venv, `postCreateCommand` для плагинов Claude.
+отключённая автоактивация venv, `postCreateCommand` для плагинов Claude, `postStartCommand`
+`aidev-git-hosts`, проброс `GOPRIVATE`/`AIDEV_GIT_HOSTS` с хоста.
 
 Claude Code: в `/etc/claude-code/managed-settings.d/50-aidev.json` разрешены проверочные команды
 (тесты, сборка, линтеры, чтение git) и подключены хуки уведомлений. Эти настройки **объединяются** с
@@ -75,6 +76,13 @@ Git: GitHub **только по HTTPS** (`git@github.com:` переписыва�
 `"containerEnv": {"GH_TOKEN": "${localEnv:<ПЕРЕМЕННАЯ>}"}`, для GitLab `GITLAB_TOKEN`. Для gitlab.com аналогично
 через `glab auth login`, SSH к gitlab.com тоже работает.
 
+Приватные git-хосты и Go-модули: `GOPRIVATE` (`git.example.com/team/*,...`) и `AIDEV_GIT_HOSTS`
+(`host[=glab|gh]`, по умолчанию glab) задаются в `containerEnv` проекта или приходят из окружения хоста
+(образ уже передаёт их через `${localEnv:...}`, в проекте это не повторять). На старте `aidev-git-hosts`
+пишет для этих хостов credential helper в `/etc/gitconfig`; `GOAUTH` в образе отправляет `go` туда же.
+Оператору — однократно в проекте `glab auth login --hostname <host>`; вывод `aidev-git-hosts` при старте
+подскажет, если входа нет. Не настраивайте `.netrc` и `insteadOf` с токенами в URL.
+
 ## 3. Процедура
 
 ### 3.1. Изучить проект
@@ -88,6 +96,8 @@ Git: GitHub **только по HTTPS** (`git@github.com:` переписыва�
 | `requirements*.txt` без uv | Python/pip | `uv venv && uv pip install -r requirements.txt` |
 | `ansible.cfg`, `playbooks/`, `roles/`, `requirements.yml` | Ansible | `ansible-galaxy install -r requirements.yml`; python-зависимости модулей (pyvmomi, kubernetes, netaddr…) ставить в venv проекта, см. 3.4 |
 | `molecule/` в ролях, `molecule` в CI; версии ansible-core/ansible-lint закреплены в CI | Ansible + Molecule | feature `ansible` с версиями из CI; docker-драйвер Molecule — ещё `docker-host` и сокет (§4a, только по решению оператора) |
+| `Taskfile.yml` / `Taskfile.yaml`, `task` в README/CI | Task | feature `go-task` (версия из CI → опция `version`) |
+| приватные модули в `go.mod` (`git.<компания>/...`), `GOPRIVATE` в README/CI | приватные Go-модули | `"containerEnv": {"GOPRIVATE": "<шаблоны>"}`, в отчёте — `glab auth login --hostname <host>` (§2, Git) |
 | `*.tf`, `.terraform.lock.hcl` | Terraform | feature `terraform`; `.terraform-version` → опция `version` |
 | `tofu` в скриптах/CI | OpenTofu | feature `terraform` с `"opentofu": true` |
 | `govc` в скриптах, `GOVC_*` | vSphere | feature `govc` |
@@ -112,7 +122,8 @@ Git: GitHub **только по HTTPS** (`git@github.com:` переписыва�
 | `govc` | `version` (`latest`); ставит `GOVC_INSECURE=1` |
 | `kubernetes` | `kubectl` (`latest`), `helm` (`latest`, `none` — не ставить), `k9s` (`true`), `kubectx` (`true`), `stern` (`false`) |
 | `intel-gpu` | `compute` (`true`), `media` (`true`), `devel` (`false`), `tools` (`true`) |
-| `usb-debug` | `probeRs` (`false`), `pyocd` (`false`), `esptool` (`false`) |
+| `usb-debug` | `adb` (`true`), `probeRs` (`false`), `pyocd` (`false`), `esptool` (`false`) |
+| `go-task` | `version` (`latest`) |
 | `tina-sdk` | `adb` (`true`), `xfel` (`true`), `xfelVersion` (`latest`). **Только образ `:jammy`** |
 | `ingenic-sdk` | `adb` (по умолчанию `true`). **Только образ `:jammy`**; с `tina-sdk` не сочетается (разный `python`) |
 | `ansible` | `ansibleCore`, `molecule`, `moleculePlugins`, `ansibleLint`, `yamllint` (все `latest`; `none` — не ставить, кроме ansibleCore), `moleculeDrivers` (`docker`), `antsibullChangelog` (`none`), `extraPackages` (`""`), `python` (`""` — системный). Одно окружение вместо ansible-core/ansible-lint/yamllint базы |
@@ -441,6 +452,8 @@ devcontainer exec --workspace-folder . zsh -lc 'make test'
 | `kubernetes` | `kubectl version --client`, `kubectl config get-contexts` (если kubeconfig есть) |
 | `govc` | `govc about` (если заданы `GOVC_*`) |
 | `terraform` | `terraform -chdir=<dir> init -backend=false && terraform validate` |
+| `go-task` | `task --list` |
+| приватные Go-модули | `go mod download` (после `glab auth login --hostname <host>`) |
 | `ansible` | `molecule --version` (версии совпадают с CI), `molecule drivers` |
 | `docker-host` | `docker info` (виден демон хоста, без sudo) |
 

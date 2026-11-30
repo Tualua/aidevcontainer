@@ -2,6 +2,7 @@
 . "$(dirname "$0")/common.sh"
 
 apt_install usbutils udev openocd gdb-multiarch stlink-tools dfu-util picocom tio minicom
+[ "${ADB:-true}" = true ] && apt_install adb
 apt_cleanup
 usermod -aG dialout,plugdev "$REMOTE_USER"
 install -m 0755 "$(dirname "$0")/aidev-device-groups" /usr/local/bin/aidev-device-groups

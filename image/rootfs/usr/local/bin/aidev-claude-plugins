@@ -12,24 +12,23 @@ set -uo pipefail
 claude="$(command -v claude || echo "$HOME/.local/bin/claude")"
 [ -x "$claude" ] || { echo "aidev-claude-plugins: claude not found, skip"; exit 0; }
 
-# run DESCRIPTION CMD... — с одной повторной попыткой; полный вывод только при ошибке
 # Защита от параллельного запуска в одном томе ~/.claude (например, два контейнера одного проекта)
 exec 9>"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.aidev-plugins.lock"
 flock -w 600 9 || echo "aidev-claude-plugins: WARN lock timeout, continuing"
 
-rc=0
-run() {
-    local what="$1" out; shift
+rc=0 out=
+# try CMD... — с одной повторной попыткой, вывод в $out
+try() {
     for attempt in 1 2; do
-        if out="$("$@" </dev/null 2>&1)"; then
-            printf 'aidev-claude-plugins: %s: %s\n' "$what" "$(printf '%s\n' "$out" | grep -m1 '✔' || echo ok)"
-            return 0
-        fi
+        out="$("$@" </dev/null 2>&1)" && return 0
         [ "$attempt" = 1 ] && sleep 5
     done
-    printf 'aidev-claude-plugins: WARN %s failed:\n%s\n' "$what" "$out"
-    rc=1
+    return 1
 }
+ok()   { printf 'aidev-claude-plugins: %s: %s\n' "$1" "$(printf '%s\n' "$out" | grep -m1 '✔' || echo ok)"; }
+warn() { printf 'aidev-claude-plugins: WARN %s failed:\n%s\n' "$1" "$out"; rc=1; }
+# run DESCRIPTION CMD... — полный вывод только при ошибке
+run()  { local what="$1"; shift; if try "$@"; then ok "$what"; else warn "$what"; return 1; fi; }
 
 mode=install
 [ "${1:-}" = --update ] && mode=update
@@ -46,8 +45,20 @@ done
 [ "$mode" = update ] && run "marketplace update" "$claude" plugin marketplace update
 
 for p in ${AIDEV_CLAUDE_PLUGINS:-}; do
-    run "$mode $p" "$claude" plugin "$mode" "$p" --scope user
+    mp="${p##*@}"
+    if try "$claude" plugin "$mode" "$p" --scope user; then ok "$mode $p"; continue; fi
+    # каталог маркетплейса в томе ~/.claude мог устареть (upstream сменил ref) — обновить и повторить
+    if [ "$mode" = install ] && try "$claude" plugin marketplace update "$mp" \
+        && try "$claude" plugin install "$p" --scope user; then
+        ok "$mode $p (after marketplace update)"; continue
+    fi
+    warn "$mode $p"
+    if ref="$(printf '%s\n' "$out" | grep -oP -m1 'Remote branch \K\S+(?= not found)')"; then
+        echo "aidev-claude-plugins: HINT маркетплейс '$mp' ссылается на ветку/тег '$ref', которой нет в репозитории" \
+             "плагина: ошибка на стороне автора маркетплейса, не контейнера. Повторить позже: aidev-claude-plugins;" \
+             "отключить: AIDEV_CLAUDE_PLUGINS в containerEnv проекта"
+    fi
 done
 
-[ "$rc" -eq 0 ] || echo "aidev-claude-plugins: some steps failed (offline?) — rerun: aidev-claude-plugins"
+[ "$rc" -eq 0 ] || echo "aidev-claude-plugins: some steps failed (see WARN above) — rerun: aidev-claude-plugins"
 exit 0

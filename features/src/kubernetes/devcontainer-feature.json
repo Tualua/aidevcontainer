@@ -1,14 +1,15 @@
 {
     "id": "kubernetes",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "name": "Kubernetes tools",
-    "description": "kubectl, helm, k9s, kubectx/kubens, stern",
+    "description": "kubectl, helm, k9s, kubectx/kubens, stern, talosctl",
     "options": {
         "kubectl": { "type": "string",  "default": "latest", "description": "Версия kubectl (latest или 1.x.y)" },
         "helm":    { "type": "string",  "default": "latest", "description": "Версия helm (latest, none или 3.x.y/4.x.y)" },
         "k9s":     { "type": "boolean", "default": true },
         "kubectx": { "type": "boolean", "default": true },
-        "stern":   { "type": "boolean", "default": false }
+        "stern":   { "type": "boolean", "default": false },
+        "talosctl": { "type": "string", "default": "none", "description": "Версия talosctl (latest, none или 1.x.y; лучше как у кластера Talos)" }
     },
     "mounts": [
         { "source": "aidev-kube-${devcontainerId}", "target": "/home/dev/.kube", "type": "volume" }

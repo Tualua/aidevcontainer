@@ -44,5 +44,16 @@ if [ "${STERN:-false}" = true ]; then
     tar -C /usr/local/bin -xzf "/tmp/$f" stern && rm "/tmp/$f"
 fi
 
+v="${TALOSCTL:-none}"
+if [ "$v" != none ]; then
+    [ "$v" = latest ] && v="$(gh_latest_tag siderolabs/talos)"
+    v="v${v#v}"; f="talosctl-linux-${ARCH}"
+    base="https://github.com/siderolabs/talos/releases/download/${v}"
+    fetch "$base/$f" /usr/local/bin/talosctl "$(sha_from "$base/sha256sum.txt" "$f")"
+    chmod 0755 /usr/local/bin/talosctl
+    bash_completion talosctl talosctl completion bash
+    talosctl version --client --short
+fi
+
 install -d -o "$REMOTE_USER" -g "$REMOTE_USER" "$(getent passwd "$REMOTE_USER" | cut -d: -f6)/.kube"
 kubectl version --client

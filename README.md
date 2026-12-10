@@ -115,9 +115,10 @@ zoxide в обоих вариантах ставятся из релизов, а
 
 | id | Содержимое | Опции |
 |---|---|---|
-| `terraform` | terraform, tflint | `version`, `tflint`, `opentofu` |
+| `terraform` | terraform, tflint; по выбору OpenTofu, Packer | `version`, `tflint`, `opentofu`, `packer` |
 | `govc` | govc (vmware/govmomi) | `version` |
-| `kubernetes` | kubectl, helm, k9s, kubectx/kubens, stern; проектный том `aidev-kube-<id>` → `~/.kube` | `kubectl`, `helm`, `k9s`, `kubectx`, `stern` |
+| `secrets` | sops, age; по выбору OpenBao CLI (`bao`), HashiCorp Vault CLI | `sops`, `age`, `openbao`, `vault` |
+| `kubernetes` | kubectl, helm, k9s, kubectx/kubens, stern, talosctl; проектный том `aidev-kube-<id>` → `~/.kube` | `kubectl`, `helm`, `k9s`, `kubectx`, `stern`, `talosctl` |
 | `intel-gpu` | OpenCL, Level Zero, VA-API (iHD), clinfo, intel_gpu_top | `compute`, `media`, `devel`, `tools` |
 | `usb-debug` | openocd, gdb-multiarch, stlink, dfu-util, picocom/tio/minicom, adb | `adb`, `probeRs`, `pyocd`, `esptool` |
 | `tina-sdk` | Хост для Allwinner Tina Linux SDK: `python` = Python 2, busybox, i386-библиотеки, autotools и т.п.; adb, xfel. **Только `:jammy`** | `adb`, `xfel`, `xfelVersion` |

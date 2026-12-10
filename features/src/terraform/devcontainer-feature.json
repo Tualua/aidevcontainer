@@ -1,12 +1,13 @@
 {
     "id": "terraform",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "name": "Terraform",
-    "description": "Terraform CLI (+ опционально tflint, OpenTofu)",
+    "description": "Terraform CLI (+ опционально tflint, OpenTofu, Packer)",
     "options": {
         "version":  { "type": "string",  "default": "latest", "description": "Версия Terraform (latest или 1.x.y)" },
         "tflint":   { "type": "boolean", "default": true,  "description": "Установить tflint" },
-        "opentofu": { "type": "boolean", "default": false, "description": "Установить OpenTofu (tofu)" }
+        "opentofu": { "type": "boolean", "default": false, "description": "Установить OpenTofu (tofu)" },
+        "packer":   { "type": "string",  "default": "none",  "description": "Версия Packer (latest, none или 1.x.y)" }
     },
     "customizations": { "vscode": { "extensions": ["hashicorp.terraform"] } },
     "installsAfter": []

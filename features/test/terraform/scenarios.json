@@ -1,0 +1,6 @@
+{
+    "packer": {
+        "image": "aidev:dev",
+        "features": { "terraform": { "opentofu": true, "tflint": false, "packer": "latest" } }
+    }
+}

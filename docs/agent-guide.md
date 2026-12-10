@@ -100,6 +100,10 @@ Git: GitHub **только по HTTPS** (`git@github.com:` переписыва�
 | приватные модули в `go.mod` (`git.<компания>/...`), `GOPRIVATE` в README/CI | приватные Go-модули | `"containerEnv": {"GOPRIVATE": "<шаблоны>"}`, в отчёте — `glab auth login --hostname <host>` (§2, Git) |
 | `*.tf`, `.terraform.lock.hcl` | Terraform | feature `terraform`; `.terraform-version` → опция `version` |
 | `tofu` в скриптах/CI | OpenTofu | feature `terraform` с `"opentofu": true` |
+| `*.pkr.hcl`, `packer` в скриптах/CI | Packer | feature `terraform` с `"packer": "latest"` |
+| `.sops.yaml`, `sops -d` в скриптах | sops + age | feature `secrets` |
+| `bao` / `BAO_ADDR` (OpenBao), `vault` / `VAULT_ADDR` | CLI хранилища секретов | feature `secrets` с `"openbao": "latest"` / `"vault": "latest"` (версия как у сервера) |
+| `talosctl`, провайдер `siderolabs/talos`, `talosconfig` | Talos Linux | feature `kubernetes` с `"talosctl": "<версия кластера>"` |
 | `govc` в скриптах, `GOVC_*` | vSphere | feature `govc` |
 | `kustomization.yaml`, `Chart.yaml`, `kubectl` в скриптах | Kubernetes | feature `kubernetes` |
 | `package.json` | Node | ничего (база); `npm ci`. pnpm/yarn: `npm i -g pnpm` в `postCreateCommand` или Dockerfile |
@@ -118,9 +122,10 @@ Git: GitHub **только по HTTPS** (`git@github.com:` переписыва�
 
 | id | Опции (по умолчанию) |
 |---|---|
-| `terraform` | `version` (`latest`), `tflint` (`true`), `opentofu` (`false`) |
+| `terraform` | `version` (`latest`), `tflint` (`true`), `opentofu` (`false`), `packer` (`none`; `latest` или версия) |
 | `govc` | `version` (`latest`); ставит `GOVC_INSECURE=1` |
-| `kubernetes` | `kubectl` (`latest`), `helm` (`latest`, `none` — не ставить), `k9s` (`true`), `kubectx` (`true`), `stern` (`false`) |
+| `secrets` | `sops` (`latest`), `age` (`latest`), `openbao` (`none`), `vault` (`none`); везде `none` — не ставить, или версия |
+| `kubernetes` | `kubectl` (`latest`), `helm` (`latest`, `none` — не ставить), `k9s` (`true`), `kubectx` (`true`), `stern` (`false`), `talosctl` (`none`) |
 | `intel-gpu` | `compute` (`true`), `media` (`true`), `devel` (`false`), `tools` (`true`) |
 | `usb-debug` | `adb` (`true`), `probeRs` (`false`), `pyocd` (`false`), `esptool` (`false`) |
 | `go-task` | `version` (`latest`) |
@@ -452,6 +457,7 @@ devcontainer exec --workspace-folder . zsh -lc 'make test'
 | `kubernetes` | `kubectl version --client`, `kubectl config get-contexts` (если kubeconfig есть) |
 | `govc` | `govc about` (если заданы `GOVC_*`) |
 | `terraform` | `terraform -chdir=<dir> init -backend=false && terraform validate` |
+| `secrets` | `sops --version`, `age --version`; `bao version` / `vault version`, если включены |
 | `go-task` | `task --list` |
 | приватные Go-модули | `go mod download` (после `glab auth login --hostname <host>`) |
 | `ansible` | `molecule --version` (версии совпадают с CI), `molecule drivers` |

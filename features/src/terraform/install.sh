@@ -25,4 +25,15 @@ if [ "${OPENTOFU:-false}" = true ]; then
     tar -C /usr/local/bin -xzf "/tmp/$f" tofu && rm "/tmp/$f"
 fi
 
+v="${PACKER:-none}"
+if [ "$v" != none ]; then
+    [ "$v" = latest ] && v="$(curl -fsSL https://checkpoint-api.hashicorp.com/v1/check/packer | jq -r .current_version)"
+    v="${v#v}"; f="packer_${v}_linux_${ARCH}.zip"
+    base="https://releases.hashicorp.com/packer/${v}"
+    fetch "$base/$f" "/tmp/$f" "$(sha_from "$base/packer_${v}_SHA256SUMS" "$f")"
+    unzip -o -q "/tmp/$f" packer -d /usr/local/bin && rm "/tmp/$f"
+    echo 'complete -C /usr/local/bin/packer packer' > /etc/bash_completion.d/packer
+    packer version
+fi
+
 terraform version

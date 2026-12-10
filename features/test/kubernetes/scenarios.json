@@ -1,0 +1,6 @@
+{
+    "talosctl": {
+        "image": "aidev:dev",
+        "features": { "kubernetes": { "helm": "none", "k9s": false, "kubectx": false, "talosctl": "latest" } }
+    }
+}

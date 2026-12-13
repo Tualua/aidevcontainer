@@ -119,6 +119,7 @@ zoxide в обоих вариантах ставятся из релизов, а
 | `govc` | govc (vmware/govmomi) | `version` |
 | `secrets` | sops, age; по выбору OpenBao CLI (`bao`), HashiCorp Vault CLI | `sops`, `age`, `openbao`, `vault` |
 | `kubernetes` | kubectl, helm, k9s, kubectx/kubens, stern, talosctl; проектный том `aidev-kube-<id>` → `~/.kube` | `kubectl`, `helm`, `k9s`, `kubectx`, `stern`, `talosctl` |
+| `lint` | actionlint, gosec, govulncheck, reuse (версии закрепляются; псевдоверсии Go — через go install) | `actionlint`, `gosec`, `govulncheck`, `reuse` |
 | `cpp` | meson, ninja, cmake, nasm, ccache, gdb; clang/clang-tidy/clangd/lld выбранной версии LLVM, gcc выбранной версии; cppcheck, iwyu, gcovr, lcov | `llvm`, `gcc`, `tools` |
 | `intel-gpu` | OpenCL, Level Zero, VA-API (iHD), oneVPL, clinfo, intel_gpu_top; по выбору Vulkan и SYCL (oneAPI DPC++ `icpx`, ~3 GB) | `compute`, `media`, `vulkan`, `sycl`, `devel`, `tools` |
 | `usb-debug` | openocd, gdb-multiarch, stlink, dfu-util, picocom/tio/minicom, adb | `adb`, `probeRs`, `pyocd`, `esptool` |

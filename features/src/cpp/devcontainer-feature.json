@@ -1,0 +1,17 @@
+{
+    "id": "cpp",
+    "version": "1.0.0",
+    "name": "C/C++ toolchain (meson, cmake, clang/llvm, gcc, анализаторы)",
+    "description": "Сборка C/C++: meson, ninja, cmake, nasm, ccache, gdb, xxd; clang/clang-tidy/clang-format/clangd/lld выбранной версии LLVM; опционально другая версия gcc по умолчанию; cppcheck, include-what-you-use, gcovr, lcov. Пакеты Ubuntu.",
+    "options": {
+        "llvm":  { "type": "string",  "default": "default", "description": "Версия LLVM/clang: default (версия Ubuntu), none или номер (19, 20, 21…); clang, clang-tidy, clangd и т.д. без суффикса указывают на неё" },
+        "gcc":   { "type": "string",  "default": "default", "description": "Версия gcc/g++ по умолчанию: default (версия Ubuntu) или номер (13, 14…); ставится рядом, gcc/g++ указывают на неё" },
+        "tools": { "type": "boolean", "default": true,      "description": "Анализаторы и покрытие: cppcheck, iwyu, gcovr, lcov" }
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": ["llvm-vs-code-extensions.vscode-clangd", "mesonbuild.mesonbuild", "ms-vscode.cmake-tools"],
+            "settings": { "clangd.arguments": ["--header-insertion=never"] }
+        }
+    }
+}

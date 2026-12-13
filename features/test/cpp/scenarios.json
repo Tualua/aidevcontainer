@@ -1,0 +1,6 @@
+{
+    "pinned": {
+        "image": "aidev:dev",
+        "features": { "cpp": { "llvm": "19", "gcc": "13", "tools": false } }
+    }
+}

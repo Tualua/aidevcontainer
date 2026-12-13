@@ -107,7 +107,11 @@ Git: GitHub **только по HTTPS** (`git@github.com:` переписыва�
 | `govc` в скриптах, `GOVC_*` | vSphere | feature `govc` |
 | `kustomization.yaml`, `Chart.yaml`, `kubectl` в скриптах | Kubernetes | feature `kubernetes` |
 | `package.json` | Node | ничего (база); `npm ci`. pnpm/yarn: `npm i -g pnpm` в `postCreateCommand` или Dockerfile |
-| OpenCL / Level Zero / VA-API / oneAPI, `/dev/dri` в документации | Intel GPU | feature `intel-gpu` + проброс устройства (§4) |
+| `meson.build`, `CMakeLists.txt`, `*.c`/`*.cpp`, `.clang-tidy`, `.clang-format` | C/C++ | feature `cpp`; версии clang/gcc из CI или Dockerfile проекта → опции `llvm`, `gcc` |
+| OpenCL / Level Zero / VA-API / oneVPL, `/dev/dri` в документации | Intel GPU | feature `intel-gpu` + проброс устройства (§4) |
+| SYCL, `icpx`, `-fsycl`, oneAPI DPC++ | компилятор SYCL | feature `intel-gpu` с `"sycl": "<версия oneAPI из CI>"` (+ `"devel": true`) |
+| Vulkan (`vulkan.h`, `VkImage`, `*.comp`/`*.spv`, `glslc`) | Vulkan | feature `intel-gpu` с `"vulkan": true` (+ `"devel": true`) |
+| `rust-toolchain.toml`, `Cargo.toml` | Rust | `ghcr.io/devcontainers/features/rust:1` с `"version": "none"` (тулчейн из `rust-toolchain.toml`; ставит в `/usr/local`, не в `$HOME`) |
 | `platformio.ini`, `*.cfg` для openocd, `.cargo/config.toml` с `probe-rs`, `Embed.toml`, ESP-IDF | USB-отладка | feature `usb-debug` + проброс (§4) |
 | драйвер БД в зависимостях (`go.mongodb.org/mongo-driver`, `pgx`, `go-redis`, `pymongo`, `psycopg`…), `docker-compose.yml` для разработки, testcontainers в тестах | сервисы рядом | шаблон `compose-db`, §4a |
 | `build/envsetup.sh` + `lunch`, `lichee/`, `device/config/chips/`, `prebuilt/gcc/` (Allwinner Tina Linux); другой вендорский SDK, требующий python2 / старую систему сборки | вендорский SDK | образ `:jammy`, feature `tina-sdk`, шаблон `tina`, §4b |
@@ -126,7 +130,8 @@ Git: GitHub **только по HTTPS** (`git@github.com:` переписыва�
 | `govc` | `version` (`latest`); ставит `GOVC_INSECURE=1` |
 | `secrets` | `sops` (`latest`), `age` (`latest`), `openbao` (`none`), `vault` (`none`); везде `none` — не ставить, или версия |
 | `kubernetes` | `kubectl` (`latest`), `helm` (`latest`, `none` — не ставить), `k9s` (`true`), `kubectx` (`true`), `stern` (`false`), `talosctl` (`none`) |
-| `intel-gpu` | `compute` (`true`), `media` (`true`), `devel` (`false`), `tools` (`true`) |
+| `cpp` | `llvm` (`default` — версия Ubuntu; `none` или номер: `19`), `gcc` (`default` или номер: `13` — станет gcc/g++/cc по умолчанию), `tools` (`true`) |
+| `intel-gpu` | `compute` (`true`), `media` (`true`), `vulkan` (`false`), `sycl` (`none`; `latest` или `YYYY.N`, ~3 GB), `devel` (`false`; заголовки включённых частей), `tools` (`true`) |
 | `usb-debug` | `adb` (`true`), `probeRs` (`false`), `pyocd` (`false`), `esptool` (`false`) |
 | `go-task` | `version` (`latest`) |
 | `tina-sdk` | `adb` (`true`), `xfel` (`true`), `xfelVersion` (`latest`). **Только образ `:jammy`** |
@@ -452,7 +457,8 @@ devcontainer exec --workspace-folder . zsh -lc 'make test'
 
 | feature | Проверка |
 |---|---|
-| `intel-gpu` | `clinfo -l` (видны платформы Intel), `vainfo` |
+| `cpp` | `clang --version`, `gcc --version` (версии как в CI), `meson --version` |
+| `intel-gpu` | `clinfo -l` (видны платформы Intel), `vainfo`; `sycl-ls` (с `sycl`: `level_zero:gpu`, без GPU — только `opencl:cpu`); `vulkaninfo --summary` (с `vulkan`) |
 | `usb-debug` | `lsusb` (виден отладчик), `openocd -f interface/<probe>.cfg -f target/<mcu>.cfg -c 'init; exit'` или `probe-rs list` |
 | `kubernetes` | `kubectl version --client`, `kubectl config get-contexts` (если kubeconfig есть) |
 | `govc` | `govc about` (если заданы `GOVC_*`) |

@@ -119,7 +119,8 @@ zoxide в обоих вариантах ставятся из релизов, а
 | `govc` | govc (vmware/govmomi) | `version` |
 | `secrets` | sops, age; по выбору OpenBao CLI (`bao`), HashiCorp Vault CLI | `sops`, `age`, `openbao`, `vault` |
 | `kubernetes` | kubectl, helm, k9s, kubectx/kubens, stern, talosctl; проектный том `aidev-kube-<id>` → `~/.kube` | `kubectl`, `helm`, `k9s`, `kubectx`, `stern`, `talosctl` |
-| `intel-gpu` | OpenCL, Level Zero, VA-API (iHD), clinfo, intel_gpu_top | `compute`, `media`, `devel`, `tools` |
+| `cpp` | meson, ninja, cmake, nasm, ccache, gdb; clang/clang-tidy/clangd/lld выбранной версии LLVM, gcc выбранной версии; cppcheck, iwyu, gcovr, lcov | `llvm`, `gcc`, `tools` |
+| `intel-gpu` | OpenCL, Level Zero, VA-API (iHD), oneVPL, clinfo, intel_gpu_top; по выбору Vulkan и SYCL (oneAPI DPC++ `icpx`, ~3 GB) | `compute`, `media`, `vulkan`, `sycl`, `devel`, `tools` |
 | `usb-debug` | openocd, gdb-multiarch, stlink, dfu-util, picocom/tio/minicom, adb | `adb`, `probeRs`, `pyocd`, `esptool` |
 | `tina-sdk` | Хост для Allwinner Tina Linux SDK: `python` = Python 2, busybox, i386-библиотеки, autotools и т.п.; adb, xfel. **Только `:jammy`** | `adb`, `xfel`, `xfelVersion` |
 | `ingenic-sdk` | Хост для Ingenic Linux SDK (X2600/X2670): `python` = Python 3, flex/bison, libssl-dev, mkimage, cpio/bc; adb; udev-правило для USB-boot. **Только `:jammy`**, несовместима с `tina-sdk` | `adb` |

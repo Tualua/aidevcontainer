@@ -1,0 +1,6 @@
+{
+    "sycl-vulkan": {
+        "image": "aidev:dev",
+        "features": { "intel-gpu": { "sycl": "2026.1", "vulkan": true, "devel": true } }
+    }
+}

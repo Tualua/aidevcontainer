@@ -112,7 +112,7 @@ Git: GitHub **только по HTTPS** (`git@github.com:` переписыва�
 | SYCL, `icpx`, `-fsycl`, oneAPI DPC++ | компилятор SYCL | feature `intel-gpu` с `"sycl": "<версия oneAPI из CI>"` (+ `"devel": true`) |
 | Vulkan (`vulkan.h`, `VkImage`, `*.comp`/`*.spv`, `glslc`) | Vulkan | feature `intel-gpu` с `"vulkan": true` (+ `"devel": true`) |
 | `actionlint`, `gosec`, `govulncheck`, `reuse lint` в Makefile/CI/хуках; `REUSE.toml`, `LICENSES/` | CI-линтеры | feature `lint`, версии из Makefile/CI (`gosec@v2.x.y-0.…` можно как есть) |
-| `rust-toolchain.toml`, `Cargo.toml` | Rust | `ghcr.io/devcontainers/features/rust:1` с `"version": "none"` (тулчейн из `rust-toolchain.toml`; ставит в `/usr/local`, не в `$HOME`) |
+| `rust-toolchain.toml`, `Cargo.toml` | Rust | `ghcr.io/devcontainers/features/rust:1` с `"version"` = `channel` из `rust-toolchain.toml` (ставит в `/usr/local`, не в `$HOME`). **Не `"none"`**: это «Rust не ставить», и feature падает на установке компонентов (`rustup: command not found`) |
 | `platformio.ini`, `*.cfg` для openocd, `.cargo/config.toml` с `probe-rs`, `Embed.toml`, ESP-IDF | USB-отладка | feature `usb-debug` + проброс (§4) |
 | драйвер БД в зависимостях (`go.mongodb.org/mongo-driver`, `pgx`, `go-redis`, `pymongo`, `psycopg`…), `docker-compose.yml` для разработки, testcontainers в тестах | сервисы рядом | шаблон `compose-db`, §4a |
 | `build/envsetup.sh` + `lunch`, `lichee/`, `device/config/chips/`, `prebuilt/gcc/` (Allwinner Tina Linux); другой вендорский SDK, требующий python2 / старую систему сборки | вендорский SDK | образ `:jammy`, feature `tina-sdk`, шаблон `tina`, §4b |

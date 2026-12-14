@@ -1,6 +1,6 @@
 {
     "id": "intel-gpu",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "name": "Intel GPU userspace",
     "description": "OpenCL / Level Zero / VA-API / oneVPL для Intel GPU; опционально свежий рантайм NEO/IGC и загрузчик Level Zero из релизов Intel, Vulkan и компилятор SYCL (oneAPI DPC++, icpx). Устройство /dev/dri пробрасывается в devcontainer.json проекта (runArgs).",
     "options": {
@@ -13,6 +13,10 @@
         "devel":     { "type": "boolean", "default": false, "description": "Заголовки выбранного: libze-dev, opencl-headers, ocl-icd-opencl-dev; libva-dev, libdrm-dev, libvpl-dev (media); libvulkan-dev, glslc, glslang-tools, spirv-tools (vulkan)" },
         "tools":     { "type": "boolean", "default": true, "description": "clinfo, intel-gpu-tools (intel_gpu_top)" }
     },
-    "containerEnv": { "LIBVA_DRIVER_NAME": "iHD" },
+    "containerEnv": {
+        "LIBVA_DRIVER_NAME": "iHD",
+        "PATH": "${PATH}:/opt/intel/oneapi/compiler/latest/bin"
+    },
+    "installsAfter": ["ghcr.io/tualua/aidevcontainer/cpp"],
     "postStartCommand": "/usr/local/bin/aidev-device-groups || true"
 }

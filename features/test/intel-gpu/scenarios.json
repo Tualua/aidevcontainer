@@ -20,5 +20,18 @@
                 "devel": true
             }
         }
+    },
+    "cpp-gcc13": {
+        "image": "aidev:dev",
+        "features": {
+            "cpp": {
+                "llvm": "19",
+                "gcc": "13"
+            },
+            "intel-gpu": {
+                "sycl": "2026.1",
+                "devel": true
+            }
+        }
     }
 }

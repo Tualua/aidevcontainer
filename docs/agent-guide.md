@@ -133,7 +133,7 @@ Git: GitHub **только по HTTPS** (`git@github.com:` переписыва�
 | `kubernetes` | `kubectl` (`latest`), `helm` (`latest`, `none` — не ставить), `k9s` (`true`), `kubectx` (`true`), `stern` (`false`), `talosctl` (`none`) |
 | `lint` | `actionlint`, `gosec`, `govulncheck`, `reuse` (все `latest`; `none` или версия), `shfmt` (`none` — пакет Ubuntu из базы; или версия) |
 | `cpp` | `llvm` (`default` — версия Ubuntu; `none` или номер: `19`), `gcc` (`default` или номер: `13` — станет gcc/g++/cc по умолчанию), `tools` (`true`), `clangFormat` (`""`; версия с PyPI, как в хуке pre-commit), `packages` (`""`; apt-библиотеки проекта через пробел) |
-| `intel-gpu` | `compute` (`true`), `neo` (`distro`; `latest` или версия NEO — .deb из релизов Intel вместе с IGC и gmmlib), `levelZero` (`distro`; или версия), `media` (`true`), `vulkan` (`false`), `sycl` (`none`; `latest` или `YYYY.N`, ~3 GB), `devel` (`false`; заголовки включённых частей), `tools` (`true`) |
+| `intel-gpu` | `compute` (`true`), `neo` (`distro`; `latest` или версия NEO — .deb из релизов Intel вместе с IGC и gmmlib), `levelZero` (`distro`; или версия), `media` (`true`), `vulkan` (`false`), `sycl` (`none`; `latest` или `YYYY.N`, ~3 GB; `icx`/`icpx`/`sycl-ls` в `PATH` из `compiler/latest/bin` без `setvars.sh`, GCC для них — текущий `gcc` по умолчанию, в т.ч. из `cpp`), `devel` (`false`; заголовки включённых частей), `tools` (`true`) |
 | `usb-debug` | `adb` (`true`), `probeRs` (`false`), `pyocd` (`false`), `esptool` (`false`) |
 | `go-task` | `version` (`latest`) |
 | `tina-sdk` | `adb` (`true`), `xfel` (`true`), `xfelVersion` (`latest`). **Только образ `:jammy`** |

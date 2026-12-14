@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -e
 source dev-container-features-test-lib
+check "icpx in PATH (containerEnv)" bash -c '[ "$(command -v icpx)" = /opt/intel/oneapi/compiler/latest/bin/icpx ]'
 check "icpx 2026.1" bash -c 'icpx --version | grep -q "Compiler 2026\.1"'
 check "ocloc" which ocloc
 # без GPU: SYCL на CPU-устройстве OpenCL (libintelocl + tbb из ld.so.cache, без setvars.sh)

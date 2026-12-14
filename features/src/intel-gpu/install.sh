@@ -80,14 +80,21 @@ if [ "$v" != none ]; then
     pkg=intel-oneapi-compiler-dpcpp-cpp; [ "$v" != latest ] && pkg="$pkg-$v"
     # ocloc для AOT: из NEO-релиза, если он выбран, иначе пакет Ubuntu
     if command -v ocloc >/dev/null; then apt_install "$pkg"; else apt_install "$pkg" intel-ocloc; fi
-    # Без setvars.sh: команды в PATH, библиотеки (sycl, umf, hwloc из tcm, tbb для CPU OpenCL) в ld.so.cache.
+    # Без setvars.sh: compiler/latest/bin в PATH через containerEnv (не симлинками: meson ищет libsycl
+    # в <каталог icpx>/../lib), библиотеки (sycl, umf, hwloc из tcm, tbb для CPU OpenCL) в ld.so.cache.
     # CPU OpenCL ICD (/etc/OpenCL/vendors/intel64.icd) регистрирует сам пакет.
     r=/opt/intel/oneapi
-    for b in icpx icx sycl-ls; do ln -sf "$r/compiler/latest/bin/$b" "/usr/local/bin/$b"; done
     printf '%s\n' "$r/compiler/latest/lib" "$r/umf/latest/lib" "$r/tcm/latest/lib" "$r/tbb/latest/lib" \
         > /etc/ld.so.conf.d/zz-intel-oneapi.conf
     ldconfig 2>/dev/null
-    icpx --version | head -n1
+    # icx/icpx ищут GCC по префиксу gcc из PATH; при gcc в /usr/local/bin (feature cpp, gcc: 13)
+    # это /usr/local/lib/gcc, которого нет (crtbeginS.o, <atomic> not found). Явный каталог текущего gcc.
+    if command -v gcc >/dev/null; then
+        gdir="$(dirname "$(gcc -print-libgcc-file-name)")"
+        for b in icx icpx; do echo "--gcc-install-dir=$gdir" > "$r/compiler/latest/bin/$b.cfg"; done
+        echo "intel-gpu: icx/icpx --gcc-install-dir=$gdir"
+    fi
+    "$r/compiler/latest/bin/icpx" --version | head -n1
 fi
 apt_cleanup
 command -v ocloc >/dev/null && echo "intel-gpu: ocloc $(ocloc query OCL_DRIVER_VERSION 2>/dev/null | tail -n1)"

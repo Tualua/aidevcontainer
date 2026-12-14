@@ -45,7 +45,20 @@ if [ "$v" != none ]; then
     rm -rf "$UV_CACHE_DIR"
 fi
 
-for t in actionlint gosec govulncheck reuse; do
+# shfmt: в базе пакет Ubuntu (/usr/bin), версия из релиза ставится в /usr/local/bin (раньше в PATH)
+v="${SHFMT:-none}"
+if [ "$v" != none ]; then
+    [ "$v" = latest ] && v="$(gh_latest_tag mvdan/sh)"
+    v="v${v#v}"; f="shfmt_${v}_linux_${ARCH}"
+    # файла с суммами нет — sha256 из digest ассета (GitHub API)
+    sha="$(curl -fsSL "https://api.github.com/repos/mvdan/sh/releases/tags/${v}" \
+        | jq -r --arg f "$f" '.assets[] | select(.name == $f) | .digest // "" | sub("^sha256:"; "")')"
+    [ -n "$sha" ] || { echo "lint: нет sha256 для $f в GitHub API" >&2; exit 1; }
+    fetch "https://github.com/mvdan/sh/releases/download/${v}/$f" /usr/local/bin/shfmt "$sha"
+    chmod 0755 /usr/local/bin/shfmt
+fi
+
+for t in actionlint gosec govulncheck reuse shfmt; do
     command -v "$t" >/dev/null && echo "lint: $t $("$t" --version 2>&1 | head -n1)"
 done
 true

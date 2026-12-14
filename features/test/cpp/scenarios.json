@@ -1,6 +1,14 @@
 {
     "pinned": {
         "image": "aidev:dev",
-        "features": { "cpp": { "llvm": "19", "gcc": "13", "tools": false } }
+        "features": {
+            "cpp": {
+                "llvm": "19",
+                "gcc": "13",
+                "tools": false,
+                "clangFormat": "23.1.3",
+                "packages": "libzimg-dev"
+            }
+        }
     }
 }

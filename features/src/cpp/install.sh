@@ -31,6 +31,20 @@ if [ "$gcc" != default ]; then
     ln -sf "/usr/bin/g++-$gcc" /usr/local/bin/c++
     ln -sf "/usr/bin/gcc-$gcc" /usr/local/bin/cc
 fi
+
+# shellcheck disable=SC2086  # список пакетов через пробел
+[ -n "${PACKAGES:-}" ] && apt_install ${PACKAGES}
 apt_cleanup
+
+# clang-format отдельной версии (колесо PyPI, статический бинарник) — как в хуке pre-commit проекта
+v="${CLANGFORMAT:-}"
+if [ -n "$v" ]; then
+    command -v uv >/dev/null || { echo "cpp: для clangFormat нужен uv (образ ghcr.io/tualua/aidev)" >&2; exit 1; }
+    rm -f /usr/local/bin/clang-format /usr/local/bin/git-clang-format /usr/local/bin/clang-format-diff.py
+    UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin UV_PYTHON_INSTALL_DIR=/opt/uv-python \
+        UV_CACHE_DIR=/tmp/uv-cache-cpp uv tool install --force "clang-format==$v"
+    rm -rf /tmp/uv-cache-cpp
+    clang-format --version
+fi
 gcc --version | head -n1
 meson --version

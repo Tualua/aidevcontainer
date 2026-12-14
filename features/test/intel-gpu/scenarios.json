@@ -1,6 +1,24 @@
 {
     "sycl-vulkan": {
         "image": "aidev:dev",
-        "features": { "intel-gpu": { "sycl": "2026.1", "vulkan": true, "devel": true } }
+        "features": {
+            "intel-gpu": {
+                "sycl": "2026.1",
+                "vulkan": true,
+                "devel": true
+            }
+        }
+    },
+    "vmafx": {
+        "image": "aidev:dev",
+        "features": {
+            "intel-gpu": {
+                "neo": "26.35.39758.10",
+                "levelZero": "1.34.0",
+                "sycl": "2026.1",
+                "vulkan": true,
+                "devel": true
+            }
+        }
     }
 }

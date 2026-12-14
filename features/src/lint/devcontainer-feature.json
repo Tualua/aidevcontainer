@@ -1,12 +1,13 @@
 {
     "id": "lint",
-    "version": "1.0.0",
-    "name": "CI linters (actionlint, gosec, govulncheck, reuse)",
+    "version": "1.1.0",
+    "name": "CI linters (actionlint, gosec, govulncheck, reuse, shfmt)",
     "description": "Линтеры, которых нет в базе: actionlint (GitHub Actions), gosec и govulncheck (Go), reuse (REUSE/SPDX лицензии). Релизные версии — бинарники с проверкой sha256; псевдоверсии Go (vX.Y.Z-0.2026…) — go install. Всё в /usr/local/bin и /opt/uv-tools.",
     "options": {
         "actionlint":  { "type": "string", "default": "latest", "description": "Версия actionlint (latest, none или 1.x.y / псевдоверсия)" },
         "gosec":       { "type": "string", "default": "latest", "description": "Версия gosec (latest, none или 2.x.y / псевдоверсия)" },
         "govulncheck": { "type": "string", "default": "latest", "description": "Версия golang.org/x/vuln (latest, none или 1.x.y)" },
-        "reuse":       { "type": "string", "default": "latest", "description": "Версия reuse (latest, none или x.y.z)" }
+        "reuse":       { "type": "string", "default": "latest", "description": "Версия reuse (latest, none или x.y.z)" },
+        "shfmt":       { "type": "string", "default": "none",   "description": "Версия shfmt поверх пакета Ubuntu из базы (none, latest или 3.x.y)" }
     }
 }

@@ -1,11 +1,14 @@
 {
     "pinned": {
         "image": "aidev:dev",
-        "features": { "lint": {
-            "actionlint": "1.7.12",
-            "gosec": "v2.29.1-0.20260914113419-9e8e5d91f2f3",
-            "govulncheck": "none",
-            "reuse": "6.2.0"
-        } }
+        "features": {
+            "lint": {
+                "actionlint": "1.7.12",
+                "gosec": "v2.29.1-0.20260914113419-9e8e5d91f2f3",
+                "govulncheck": "none",
+                "reuse": "6.2.0",
+                "shfmt": "3.13.1"
+            }
+        }
     }
 }

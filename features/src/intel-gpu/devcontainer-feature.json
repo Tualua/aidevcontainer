@@ -1,15 +1,17 @@
 {
     "id": "intel-gpu",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "name": "Intel GPU userspace",
-    "description": "OpenCL / Level Zero / VA-API / oneVPL для Intel GPU; опционально Vulkan и компилятор SYCL (oneAPI DPC++, icpx). Устройство /dev/dri пробрасывается в devcontainer.json проекта (runArgs).",
+    "description": "OpenCL / Level Zero / VA-API / oneVPL для Intel GPU; опционально свежий рантайм NEO/IGC и загрузчик Level Zero из релизов Intel, Vulkan и компилятор SYCL (oneAPI DPC++, icpx). Устройство /dev/dri пробрасывается в devcontainer.json проекта (runArgs).",
     "options": {
-        "compute":   { "type": "boolean", "default": true,  "description": "OpenCL + Level Zero (intel-opencl-icd, libze-intel-gpu1)" },
-        "media":     { "type": "boolean", "default": true,  "description": "VA-API и oneVPL (intel-media-va-driver-non-free, libvpl2, libmfx-gen1.2, vainfo)" },
+        "compute":   { "type": "boolean", "default": true, "description": "OpenCL + Level Zero (intel-opencl-icd, libze-intel-gpu1)" },
+        "neo":       { "type": "string", "default": "distro", "description": "Рантайм Intel GPU (intel-opencl-icd, libze-intel-gpu1, intel-ocloc, gmmlib, IGC): distro — пакеты Ubuntu, latest или версия NEO (26.35.39758.10) — .deb из релизов intel/compute-runtime и intel-graphics-compiler (только amd64)" },
+        "levelZero": { "type": "string", "default": "distro", "description": "Загрузчик Level Zero (libze1, libze-dev с devel): distro — пакет Ubuntu, latest или версия (1.34.0) — .deb из релизов oneapi-src/level-zero (только amd64)" },
+        "media":     { "type": "boolean", "default": true, "description": "VA-API и oneVPL (intel-media-va-driver-non-free, libvpl2, libmfx-gen1.2, vainfo)" },
         "vulkan":    { "type": "boolean", "default": false, "description": "Vulkan: loader, mesa (ANV для Intel, lavapipe на CPU), vulkaninfo" },
-        "sycl":      { "type": "string",  "default": "none", "description": "Компилятор SYCL Intel oneAPI DPC++ (icpx, sycl-ls, ~3 GB) из apt.repos.intel.com: none, latest или версия YYYY.N (2026.1); + ocloc для AOT" },
+        "sycl":      { "type": "string", "default": "none", "description": "Компилятор SYCL Intel oneAPI DPC++ (icpx, sycl-ls, ~3 GB) из apt.repos.intel.com: none, latest или версия YYYY.N (2026.1); + ocloc для AOT" },
         "devel":     { "type": "boolean", "default": false, "description": "Заголовки выбранного: libze-dev, opencl-headers, ocl-icd-opencl-dev; libva-dev, libdrm-dev, libvpl-dev (media); libvulkan-dev, glslc, glslang-tools, spirv-tools (vulkan)" },
-        "tools":     { "type": "boolean", "default": true,  "description": "clinfo, intel-gpu-tools (intel_gpu_top)" }
+        "tools":     { "type": "boolean", "default": true, "description": "clinfo, intel-gpu-tools (intel_gpu_top)" }
     },
     "containerEnv": { "LIBVA_DRIVER_NAME": "iHD" },
     "postStartCommand": "/usr/local/bin/aidev-device-groups || true"
